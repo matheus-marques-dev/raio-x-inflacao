@@ -1,0 +1,7 @@
+# Dependências só do dashboard (usadas pelo Streamlit Community Cloud,
+# que procura este arquivo na pasta do app antes do requirements.txt da raiz).
+pandas==3.1.1
+plotly==7.2.0
+psycopg[binary]==3.3.9
+SQLAlchemy==2.1.9
+streamlit==1.67.0
