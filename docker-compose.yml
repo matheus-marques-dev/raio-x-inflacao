@@ -1,0 +1,42 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-raiox}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-raiox}
+      POSTGRES_DB: ${POSTGRES_DB:-raiox}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+  # Executa o pipeline uma vez (extração + dbt) e termina
+  pipeline:
+    <<: *app
+    command: python -m raiox.pipeline
+
+  # Mantém o pipeline agendado para rodar todo dia às 10h
+  scheduler:
+    <<: *app
+    command: python -m raiox.serve
+    restart: unless-stopped
+    profiles: [agendado]
+
+  dashboard:
+    <<: *app
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    ports: ["8501:8501"]
+
+volumes:
+  pgdata:

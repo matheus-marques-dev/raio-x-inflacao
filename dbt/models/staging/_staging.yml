@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_bcb__series
+    description: Séries do Banco Central tipadas, com a coluna `mes` para agregação.
+    data_tests:
+      - unique_combination:
+          columns: [serie, data]
+    columns:
+      - name: serie
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ipca_mensal, ipca_12m, inpc_mensal, igpm_mensal, selic_mensal, selic_meta, dolar_venda, salario_minimo]
+      - name: valor
+        data_tests: [not_null]
+
+  - name: stg_ibge__ipca_grupos
+    description: IPCA por grupo, com nomes padronizados pelo seed `grupos_ipca`.
+    data_tests:
+      - unique_combination:
+          columns: [mes, grupo_codigo, variavel]
+    columns:
+      - name: variavel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [variacao_mensal, peso_mensal]
+
+seeds:
+  - name: grupos_ipca
+    description: De-para dos códigos de grupo do SIDRA para nomes de exibição.
+    columns:
+      - name: grupo_codigo
+        data_tests: [unique, not_null]

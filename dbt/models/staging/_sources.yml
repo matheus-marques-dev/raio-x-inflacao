@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Dados brutos carregados pelo extrator Python, sem transformação.
+    schema: raw
+    tables:
+      - name: bcb_series
+        description: Séries do SGS/Banco Central em formato longo (uma linha por série e data).
+        loaded_at_field: carregado_em
+        freshness:
+          warn_after: { count: 3, period: day }
+          error_after: { count: 7, period: day }
+        columns:
+          - name: serie
+            data_tests: [not_null]
+          - name: data
+            data_tests: [not_null]
+      - name: ibge_ipca_grupos
+        description: IPCA por grupo de despesa (IBGE/SIDRA, tabela 7060).
+        columns:
+          - name: periodo
+            data_tests: [not_null]
+      - name: execucoes
+        description: Log de cada execução do extrator (auditoria).

@@ -1,0 +1,28 @@
+name: raio_x_inflacao
+version: "0.1.0"
+config-version: 2
+profile: raio_x_inflacao
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  raio_x_inflacao:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  raio_x_inflacao:
+    +schema: staging
+    grupos_ipca:
+      +column_types:
+        grupo_codigo: integer
+        ordem: integer

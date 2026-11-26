@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: fct_indicadores_mensais
+    description: >
+      Painel mensal de custo de vida: inflação (IPCA, INPC, IGP-M), juros (Selic),
+      câmbio e salário mínimo, com acumulados em 12 meses e juro real.
+    columns:
+      - name: mes
+        description: Primeiro dia do mês de referência.
+        data_tests: [unique, not_null]
+      - name: ipca_mensal
+        description: Variação mensal do IPCA (%).
+        data_tests:
+          - valor_entre: { arguments: { minimo: -5, maximo: 5 } }
+      - name: ipca_12m
+        description: IPCA acumulado em 12 meses (%), série oficial do BCB.
+        data_tests:
+          - valor_entre: { arguments: { minimo: -10, maximo: 50 } }
+      - name: selic_meta
+        description: Meta Selic vigente no fim do mês (% a.a.).
+        data_tests:
+          - valor_entre: { arguments: { minimo: 0, maximo: 50 } }
+      - name: dolar_medio
+        description: Média mensal do dólar comercial de venda (R$).
+        data_tests:
+          - valor_entre: { arguments: { minimo: 1, maximo: 20 } }
+      - name: ipca_indice
+        description: Número-índice do IPCA, usado para corrigir valores entre datas.
+      - name: juro_real_12m
+        description: "Selic acumulada em 12 meses descontada do IPCA em 12 meses (%)."
+      - name: salario_minimo_real
+        description: Salário mínimo do mês corrigido para valores atuais pelo IPCA.
+
+  - name: fct_ipca_grupos
+    description: IPCA por grupo de despesa (alimentação, transportes, ...), a partir de jan/2020.
+    data_tests:
+      - unique_combination:
+          columns: [mes, grupo_codigo]
+    columns:
+      - name: variacao_mensal
+        data_tests:
+          - not_null
+          - valor_entre: { arguments: { minimo: -20, maximo: 20 } }
+      - name: peso_mensal
+        description: Peso do grupo na cesta do IPCA (%).
+        data_tests:
+          - valor_entre: { arguments: { minimo: 0, maximo: 100 } }
+      - name: contribuicao_pp
+        description: Pontos percentuais que o grupo contribuiu para o IPCA do mês.
